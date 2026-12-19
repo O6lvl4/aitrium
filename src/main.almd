@@ -70,7 +70,7 @@ effect fn supervisor(args: List[String]) -> Result[Int, String] = {
     some(model) => some(claude_bridge(me, model, scratch)!),
     none => none,
   }
-  let code = process.run(process.ProcessCommand { cmd: comide, args: list.drop(args, 1) })!
+  let code = process.run_code(process.ProcessCommand { cmd: comide, args: list.drop(args, 1) })!
   match bridge { some(b) => { let _ = process.exec("kill", [b.pid]) }, none => () }
   let _ = fs.remove_all(scratch)
   ok(code)
@@ -163,7 +163,7 @@ effect fn worker(args: List[String]) -> Result[Int, String] = {
     let porta = env.get("AITRIUM_PORTA_BIN") ?? "porta"
     // Said as ok(...!): left as the bare call, Almide 0.70 wraps the Result once more
     // and the build fails.
-    ok(process.run(process.ProcessCommand { cmd: porta, args: policy.invocation(w, kind, list.get(args, 2) ?? "", list.drop(args, 3)) })!)
+    ok(process.run_code(process.ProcessCommand { cmd: porta, args: policy.invocation(w, kind, list.get(args, 2) ?? "", list.drop(args, 3)) })!)
   }
 }
 
